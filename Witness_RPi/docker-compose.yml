@@ -1,0 +1,60 @@
+version: '3.8'
+
+# This compose file brings up the full Witness software stack on the Raspberry Pi
+# including the blockchain node and the Watchtower updater mechanism.
+
+services:
+  # The hardware relay container (optional debugger mapping to witness_discovery.py)
+  uwb-mesh-relay:
+    image: tamor04/uwb-mesh-relay:latest
+    container_name: uwb-mesh-relay
+    network_mode: "host"       # Allows the container to broadcast directly onto the Pi's bat0 interface
+    privileged: true           # Gives container permission to access hardware
+    volumes:
+      - /dev:/dev              # Exposes all dev nodes dynamically (handles ttyUSB and ttyACM)
+    restart: always            # Start automatically on boot/failure
+    environment:
+      # This pulls the IP from the .env file on the Pi
+      - NODE_IP=${NODE_IP:-10.0.0.1}
+      - SERIAL_PORT=${SERIAL_PORT:-/dev/ttyACM0}
+    command: ["--ip", "${NODE_IP:-10.0.0.1}", "--serial", "${SERIAL_PORT:-/dev/ttyACM0}", "--anchor_id", "${NODE_ID:-Unknown}"]
+
+  # GoQuorum Blockchain Node
+  # This container runs the decentralized ledger mechanism.It uses IBFT consensus.
+  quorum-node:
+    image: quorumengineering/quorum:latest
+    container_name: quorum-node
+    network_mode: "host"                       # Bind directly to the bat0 mesh (IPs 10.0.0.X)
+    restart: always
+    environment:
+      - QUORUM_CONSENSUS=istanbul
+    volumes:
+      - ./quorum_data:/data                    # Link the locally copied node folder
+    entrypoint: ["/bin/sh", "-c"]
+    # This initializes the genesis block exactly once, then boots the consensus engine
+    command: 
+      - |
+        if [ ! -d "/data/geth/chaindata" ]; then
+          geth --datadir /data init /data/genesis.json || { echo "FATAL: geth init failed! Check genesis.json!"; exit 1; }
+        fi
+        if [ ! -d "/data/keystore" ] || [ -z "$(ls -A /data/keystore 2>/dev/null)" ]; then
+          echo "No account found. Creating a default account for etherbase..."
+          echo "" > /data/password.txt
+          geth --datadir /data account new --password /data/password.txt
+        fi
+        echo "Starting GoQuorum IBFT Validator node..."
+        export QUORUM_CONSENSUS=istanbul
+        exec geth --datadir /data --nodekey /data/geth/nodekey --syncmode full --mine --miner.threads 1 --port 30303 --networkid 10 --nodiscover --http --http.addr 0.0.0.0 --http.port 8545 --http.api eth,net,web3,txpool,personal --allow-insecure-unlock --unlock 0 --password /data/password.txt --http.corsdomain "*" --http.vhosts="*"
+
+  watchtower:
+    # Watchtower automatically checks DockerHub for new versions of the images and updates them
+    image: containrrr/watchtower
+    container_name: watchtower
+    restart: always
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - DOCKER_API_VERSION=1.41   # Forces Watchtower to use an older Docker API compatible with the Pi
+    command: --interval 60 --cleanup
+    # Interval 60 = checks DockerHub every 60 seconds
+    # Cleanup = removes old images

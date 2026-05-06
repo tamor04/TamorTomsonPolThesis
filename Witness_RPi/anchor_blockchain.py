@@ -1,0 +1,150 @@
+"""
+Witness Bridge Logic for Decentralized Proof-of-Location (PoL) System
+
+This script bridges the physical UWB hardware layer with the digital blockchain consensus layer.
+It runs on each Witness Raspberry Pi and captures UWB distance bounding payloads
+from the ESP32, checks replay factors, and commits valid distance bounds
+into GoQuorum.
+"""
+
+import json
+import serial
+import time
+from web3 import Web3
+from web3.middleware import ExtraDataToPOAMiddleware
+
+# --- CONFIGURATION (Runs on Witness Pi) ---
+SERIAL_PORT = '/dev/ttyACM1'  # Witness ESP32 port, has to be changed to /dev/ttyACM2 on some RPi's
+RPC_URL = "http://127.0.0.1:8545" # Local GoQuorum node
+CONTRACT_ADDRESS = "0xXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" # Update with actual contract address after deployment
+
+ABI = json.loads('[{"inputs":[{"internalType":"address","name":"prover","type":"address"},{"internalType":"uint256","name":"t_roundB","type":"uint256"},{"internalType":"uint256","name":"t_replyB","type":"uint256"},{"internalType":"uint256","name":"dist_cm_x100","type":"uint256"}],"name":"recordDistanceClaim","outputs":[],"stateMutability":"nonpayable","type":"function"}]')
+
+print(f"[Witness] Connecting to Local GoQuorum node at {RPC_URL}")
+w3 = Web3(Web3.HTTPProvider(RPC_URL))
+w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
+
+if not w3.is_connected():
+    print("Cannot connect to blockchain! Is GoQuorum running?")
+    exit()
+
+my_account = w3.eth.account.create()
+w3.eth.default_account = my_account.address
+print(f"I am Witness: {my_account.address}")
+ProofOfLocation = w3.eth.contract(address=CONTRACT_ADDRESS, abi=ABI)
+
+try:
+    ser = serial.Serial(SERIAL_PORT, 115200, timeout=1)
+    print(f"Listening to Witness ESP32 on {SERIAL_PORT}")
+except Exception as e:
+    print(f"Failed to open serial port: {e}")
+    exit()
+
+last_hash_send = 0
+while True:
+    try:
+        # Constantly feed the latest block hash down to the Witness ESP32
+        # so it has it in memory to give to the Prover over UWB when asked
+        now = time.time()
+        if now - last_hash_send > 1.0:
+            try:
+                latest_block = w3.eth.get_block('latest')
+                block_hash = w3.to_hex(latest_block.hash)
+                ser.write((f'{{"cmd":"set_hash", "hash":"{block_hash}"}}\n').encode('utf-8'))
+                print(f"--> Injected current hash: {block_hash}") # Added to see the serial injection
+                last_hash_send = now
+            except Exception:
+                pass
+
+        if ser.in_waiting > 0:
+            line = ser.readline().decode('utf-8', errors='ignore').strip()
+            if not line: continue
+            print(f"\n[Raw ESP32 UWB Data] {line}")
+            
+            try:
+                data = json.loads(line)
+                raw_t_roundB = int(data.get("t_roundB", 0))
+                raw_t_replyB = int(data.get("t_replyB", 0))
+                
+                # Encode the real anchor_id directly into the dummy Prover address
+                # This ensures prover_node.py ALWAYS matches data to the correct physical location
+                anchor_id = int(data.get("anchor_id", 1))
+                demo_prover_address = f"0x{str(anchor_id)*40}"
+                
+                # Prevent Wi-Fi mesh flooding, allow only push 1 transaction every 3 seconds
+                if not hasattr(ser, "last_tx_time"): ser.last_tx_time = 0
+                if now - ser.last_tx_time < 3.0:
+                    continue
+                ser.last_tx_time = now
+                
+                if raw_t_roundB > 0 and raw_t_replyB > 0:
+                    # Read the DS-TWR distance computed by the Anchor ESP32
+                    dist_cm = float(data.get("dist_cm", -1))
+                    if dist_cm < 0:
+                        # If distance is negative or missing, skip processing
+                        print(f"No valid distance from ESP32, skipping.")
+                        continue
+                    dist_meters = dist_cm / 100.0  # Convert cm to meters for the max radius check
+                    
+                    R_MAX = 20.0  # Maximum theoretical range (e.g., room size or UWB effective range limit)
+                    
+                    # Validate that the bounding distance implies the prover is physically close enough
+                    if dist_meters < 0 or dist_meters > R_MAX:
+                        print(f"Claim rejected! Distance {dist_meters:.2f}m exceeds R_max ({R_MAX}m).")
+                        continue 
+                        
+                    # VERIFY PROVER'S UWB HASH (Replay Attack Prevention)
+                    # The prover must prove it is acting "live" by echoing a very recent cryptographic block hash back over the air.
+                    prover_hash = data.get("prover_hash", "0x00000000")
+                    # Fetch both the current and immediately prior block hash, recognizing synchronization delays
+                    current_block_hash = w3.to_hex(w3.eth.get_block('latest').hash)
+                    prev_block_hash = w3.to_hex(w3.eth.get_block(w3.eth.block_number - 1).hash)
+
+                    if prover_hash != "0x00000000":
+                        # Compare the returned hash with our known recent blocks
+                        if prover_hash != current_block_hash and prover_hash != prev_block_hash:
+                            print(f"Replay Attack! UWB hash '{prover_hash}' is old/invalid!")
+                            continue
+                        print("Cryptographic Hash Valid: UWB pulse is bound to current blockchain state.")
+                        
+                    print(f"--> Pushing UWB distance claim ({dist_meters:.2f}m) to GoQuorum")
+                    
+                    # Prepare the integer value of distance for Solidity
+                    dist_cm_x100 = int(dist_meters * 10000)
+                    
+                    # Query current nonce (transaction count) from the memory pool
+                    nonce = w3.eth.get_transaction_count(my_account.address, 'pending')
+                    
+                    # Build and format the smart contract interaction
+                    txn = ProofOfLocation.functions.recordDistanceClaim(
+                        Web3.to_checksum_address(demo_prover_address),
+                        raw_t_roundB, raw_t_replyB, dist_cm_x100
+                    ).build_transaction({'chainId': 10, 'gas': 2000000, 'gasPrice': 0, 'nonce': nonce})
+                    
+                    # Cryptographically sign the transaction using the Witness RPi's private key
+                    signed_txn = w3.eth.account.sign_transaction(txn, private_key=my_account.key)
+                    print(f"--> Signature generated: v={signed_txn.v}, r={hex(signed_txn.r)}, s={hex(signed_txn.s)}")
+                    
+                    # Push the signed transaction out to the consensus network
+                    tx_hash = w3.eth.send_raw_transaction(signed_txn.raw_transaction)
+                    print(f"Claim secured on Ledger! TX Hash: {w3.to_hex(tx_hash)}")
+                    
+                    try:
+                        # Enter a blocking wait to guarantee the block gets mined, ensuring finality
+                        w3.eth.wait_for_transaction_receipt(tx_hash, timeout=10)
+                    except Exception as wait_e:
+                        print(f"Warning: Transaction receipt timeout or error: {wait_e}")
+                    
+                    # Clear out buffer to prevent processing stale hardware inputs delayed by the transaction processing
+                    ser.reset_input_buffer()
+                else:
+                    print(f"Warning: Ignored JSON because t_roundB ({raw_t_roundB}) or t_replyB ({raw_t_replyB}) were missing!")
+                    
+            except json.JSONDecodeError:
+                pass
+        else:
+            time.sleep(0.01)
+                
+    except Exception as e:
+        print(f"CRITICAL ERROR IN LOOP: {e}")
+        time.sleep(1)

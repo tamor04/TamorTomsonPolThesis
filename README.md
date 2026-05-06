@@ -1,1 +1,62 @@
-# TamorTomsonPolThesis
+# Decentralized Proof-of-Location (PoL) prototype
+
+A purely decentralized, highly fault-tolerant cryptographic Proof-of-Location tracking system mapping nanosecond-accurate hardware physics natively into a Byzantine Fault-Tolerant (IBFT) blockchain.
+
+Physical Layer: Uses ESP32s paired with Decawave DWM3000 UWB transceivers. 
+
+Network Layer: Constructs an isolated, fully decentralized Layer-2 B.A.T.M.A.N.-adv (`bat0`) Ad-Hoc mesh network acting independently of generic internet structures.
+
+Consensus/Ledger Layer: A 4-Node private Ethereum variant (GoQuorum using Istanbul BFT) actively commits UWB Double-Sided Two-Way Ranging (DS-TWR) intervals into `ProofOfLocation.sol`, providing deterministic timestamps and guaranteeing absolute structural immutability of physical claims.
+
+## Project Structure Overview
+The codebase is split into 5 folders depending on the target role inside the Proof-of-Location ecosystem:
+
+- `Prover_ESP`: The mobile target being tracked. Handles UWB response generation and cryptographic hashing.
+- `Prover_RPi`: The observer daemon for the physical target. Pulls fully finalized blockchain artifacts over dedicated Ethernet tunnels.
+- `Witness_ESP`: The static infrastructure nodes. Handles collision-avoided Time Division Multiple Access Interval measurements.
+- `Witness_RPi`: The mesh/blockchain spine running GoQuorum nodes over Docker mappings and directly bridging ESP32 hardware physics equations via Python into the Smart Contract state using Web3.py.
+- `Verifier`: Disconnected Python telemetry to mathematically validate the physical limitations independently of nodes.
+
+*(See the `README.md` files located in each of these sub-directories for deeper conceptual architecture).*
+
+## Quick Start
+
+### Hardware Requirements
+
+| Component | Quantity |
+|-----------|----------|
+| **Qorvo DWM3000 UWB Module** | 5 |
+| **ESP32-WROOM Development Board** | 5 |
+| **Raspberry Pi 4** | 5 |
+
+Additionally cables and wires are needed to connect the devices between each other.
+
+### Pin Connections
+
+Each ESP32-DWM3000 pair uses the following SPI connections:
+
+| DWM3000 Pin | ESP32 Pin | Function |
+|-------------|-----------|----------|
+| VCC | 3.3V | **Power Supply (3.3V ONLY)** |
+| GND | GND | Ground |
+| SCK | GPIO18 | SPI Clock |
+| MOSI | GPIO23 | SPI Data (ESP32 → DWM3000) |
+| MISO | GPIO19 | SPI Data (DWM3000 → ESP32) |
+| CS | GPIO4 | SPI Chip Select |
+| RST | GPIO27 | Hardware Reset |
+| IRQ | GPIO34 | Interrupt (optional) |
+
+**Warning**: The DWM3000 operates at 3.3V only. Higher voltages will damage the module!
+
+### Hardware Assembly
+1. Connect each DWM3000 module to an ESP32 using the pin mapping above
+2. Ensure all connections are secure and power is 3.3V
+3. Connect Raspberry Pis and ESP32 using an USB cable
+
+### Room Setup
+
+Position the four witnesses at known coordinates and update the `ANCHOR_POSITIONS` array `in Prover_RPi\prover_node.py` script to match the room layout.
+
+## Credits
+
+This project is licensed under the GPLv3. ESP32 scripts are forked from the open-source code from Dharagesh Warans's project [Real-Time Indoor Position Tracking](https://github.com/Circuit-Digest/ESP32-DWM3000-UWB-Indoor-RTLS-Tracker).
