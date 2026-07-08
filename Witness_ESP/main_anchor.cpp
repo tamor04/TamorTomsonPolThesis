@@ -1919,6 +1919,9 @@ void loop()
       Serial.println("[WARNING] Timeout waiting for Response from Tag");
       if (++retry_count > MAX_RETRIES)
       {
+        Serial.print("{\"event\":\"reset\",\"retries\":");
+        Serial.print(retry_count);
+        Serial.println("}");
         resetRadio();
         retry_count = 0;
       }
@@ -2034,6 +2037,11 @@ void loop()
     Serial.print(t_roundA);
     Serial.print(",\"t_replyA\":");
     Serial.print(t_replyA);
+    Serial.print(",\"local_ts_ms\":");
+    Serial.print(millis());
+    Serial.print(",\"prover_hash\":\"");
+    Serial.print((char*)b_hash);
+    Serial.print("\"");
     Serial.println("}");
     // -----------------------------------------
 

@@ -12,13 +12,34 @@ import serial
 import time
 from web3 import Web3
 from web3.middleware import ExtraDataToPOAMiddleware
+import argparse
 
 # --- CONFIGURATION (Runs on Witness Pi) ---
-SERIAL_PORT = '/dev/ttyACM1'  # Witness ESP32 port, has to be changed to /dev/ttyACM2 on some RPi's
+SERIAL_PORT = '/dev/ttyACM0'  # Witness ESP32 port, has to be changed to /dev/ttyACM1 if the connection between ESP32 and RPi was lost at some point
 RPC_URL = "http://127.0.0.1:8545" # Local GoQuorum node
 CONTRACT_ADDRESS = "0xXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" # Update with actual contract address after deployment
 
 ABI = json.loads('[{"inputs":[{"internalType":"address","name":"prover","type":"address"},{"internalType":"uint256","name":"t_roundB","type":"uint256"},{"internalType":"uint256","name":"t_replyB","type":"uint256"},{"internalType":"uint256","name":"dist_cm_x100","type":"uint256"}],"name":"recordDistanceClaim","outputs":[],"stateMutability":"nonpayable","type":"function"}]')
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--inject-delay-ms", type=int, default=0,
+                    help="Artificial delay (ms) before submitting claims to blockchain")
+parser.add_argument("--reporting-deadline-ms", type=int, default=0,
+                    help="Maximum time allowed for witness report submission")
+parser.add_argument("--stale-timestamp", action="store_true",
+                    help="Send a block hash from 10 blocks ago instead of latest")
+parser.add_argument("--corrupt-range-offset", type=float, default=0.0,
+                    help="Add this offset (cm) to reported range before submission")
+args = parser.parse_args()
+
+metrics = {
+    "serial_reads": 0,
+    "valid_json": 0,
+    "claims_submitted": 0,
+    "tx_failures": 0,
+    "replay_rejections": 0,
+    "range_rejections": 0,
+}
 
 print(f"[Witness] Connecting to Local GoQuorum node at {RPC_URL}")
 w3 = Web3(Web3.HTTPProvider(RPC_URL))
@@ -41,6 +62,7 @@ except Exception as e:
     exit()
 
 last_hash_send = 0
+last_metric_print = time.time()
 while True:
     try:
         # Constantly feed the latest block hash down to the Witness ESP32
@@ -48,23 +70,36 @@ while True:
         now = time.time()
         if now - last_hash_send > 1.0:
             try:
-                latest_block = w3.eth.get_block('latest')
+                if args.stale_timestamp:
+                    latest_block = w3.eth.get_block(w3.eth.block_number - 10)
+                else:
+                    latest_block = w3.eth.get_block('latest')
                 block_hash = w3.to_hex(latest_block.hash)
                 ser.write((f'{{"cmd":"set_hash", "hash":"{block_hash}"}}\n').encode('utf-8'))
                 print(f"--> Injected current hash: {block_hash}") # Added to see the serial injection
                 last_hash_send = now
             except Exception:
                 pass
+                
+        if now - last_metric_print > 10.0:
+            print(f"\n--- [Witness Metrics] ---")
+            for k, v in metrics.items():
+                print(f"  {k}: {v}")
+            print(f"-------------------------\n")
+            last_metric_print = now
 
         if ser.in_waiting > 0:
             line = ser.readline().decode('utf-8', errors='ignore').strip()
             if not line: continue
+            metrics["serial_reads"] += 1
             print(f"\n[Raw ESP32 UWB Data] {line}")
             
             try:
                 data = json.loads(line)
+                metrics["valid_json"] += 1
                 raw_t_roundB = int(data.get("t_roundB", 0))
                 raw_t_replyB = int(data.get("t_replyB", 0))
+                local_ts_ms = int(data.get("local_ts_ms", 0))
                 
                 # Encode the real anchor_id directly into the dummy Prover address
                 # This ensures prover_node.py ALWAYS matches data to the correct physical location
@@ -90,6 +125,7 @@ while True:
                     
                     # Validate that the bounding distance implies the prover is physically close enough
                     if dist_meters < 0 or dist_meters > R_MAX:
+                        metrics["range_rejections"] += 1
                         print(f"Claim rejected! Distance {dist_meters:.2f}m exceeds R_max ({R_MAX}m).")
                         continue 
                         
@@ -103,6 +139,7 @@ while True:
                     if prover_hash != "0x00000000":
                         # Compare the returned hash with our known recent blocks
                         if prover_hash != current_block_hash and prover_hash != prev_block_hash:
+                            metrics["replay_rejections"] += 1
                             print(f"Replay Attack! UWB hash '{prover_hash}' is old/invalid!")
                             continue
                         print("Cryptographic Hash Valid: UWB pulse is bound to current blockchain state.")
@@ -110,7 +147,10 @@ while True:
                     print(f"--> Pushing UWB distance claim ({dist_meters:.2f}m) to GoQuorum")
                     
                     # Prepare the integer value of distance for Solidity
-                    dist_cm_x100 = int(dist_meters * 10000)
+                    dist_cm_x100 = int((dist_meters + args.corrupt_range_offset / 100.0) * 10000)
+                    
+                    if args.inject_delay_ms > 0:
+                        time.sleep(args.inject_delay_ms / 1000.0)
                     
                     # Query current nonce (transaction count) from the memory pool
                     nonce = w3.eth.get_transaction_count(my_account.address, 'pending')
@@ -132,7 +172,9 @@ while True:
                     try:
                         # Enter a blocking wait to guarantee the block gets mined, ensuring finality
                         w3.eth.wait_for_transaction_receipt(tx_hash, timeout=10)
+                        metrics["claims_submitted"] += 1
                     except Exception as wait_e:
+                        metrics["tx_failures"] += 1
                         print(f"Warning: Transaction receipt timeout or error: {wait_e}")
                     
                     # Clear out buffer to prevent processing stale hardware inputs delayed by the transaction processing

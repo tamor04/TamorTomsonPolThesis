@@ -15,6 +15,10 @@ from web3 import Web3
 from web3.middleware import ExtraDataToPOAMiddleware
 from eth_account import Account
 from eth_account.messages import encode_defunct
+import os
+import math
+from shapely.geometry import Point, MultiPoint
+from experiment_logger import init_log, log_trial
 
 # Update this IP to one of the Witness Node's Wi-Fi IP address
 RPC_URL = "http://192.168.99.4:8545"
@@ -23,10 +27,19 @@ CONTRACT_ADDRESS = "0x1DAddD1cC2A230B426C7F7ef23c720084dF8411f"
 ABI = json.loads('[{"inputs":[{"internalType":"address","name":"prover","type":"address"},{"internalType":"uint256","name":"t_roundB","type":"uint256"},{"internalType":"uint256","name":"t_replyB","type":"uint256"},{"internalType":"uint256","name":"dist_cm_x100","type":"uint256"}],"name":"recordDistanceClaim","outputs":[],"stateMutability":"nonpayable","type":"function"}]')
 
 # UWB positions (in meters, 2D) 
-ANCHOR_POSITIONS = np.array([[1.30, 0.95], [1.30, 0.0], [0.0, 0.0], [0.0, 0.95]])
+ANCHOR_POSITIONS = np.array([[1.1, 1.35], [6.8, 6.75], [6.15, 0.9], [3.7, 4.1]]) #  [[1.30, 0.95], [1.30, 0.0], [0.0, 0.0], [0.0, 0.95]]
+
+# Define the allowed zone as a polygon using the witness positions
+ALLOWED_ZONE = MultiPoint(ANCHOR_POSITIONS).convex_hull
+
+# Ground truth for the current test point (set via command-line or config)
+GROUND_TRUTH = None  # Set to (x, y) tuple when running experiments
+TEST_POINT_LABEL = "unknown"
+
+init_log()
 
 # Verification parameters 
-REQUIRED_WITNESSES = 4       # Number of unique witness claims needed for a valid proof
+REQUIRED_WITNESSES = 3       # Number of unique witness claims needed for a valid proof
 CLAIM_WINDOW_BLOCKS = 20     # Scan this many recent blocks for claims
 CLAIM_WINDOW_SECONDS = 60    # Also expire claims older than this many seconds
 R_MAX = 20.0                 # Maximum valid distance in meters
@@ -108,7 +121,9 @@ while True:
                             "coords": ANCHOR_POSITIONS[idx],
                             "dist": dist_m,
                             "sig": sig_str,
+                            "witness_addr": witness,
                             "block": i,
+                            "block_timestamp": block.timestamp,
                             "time": time.time()
                         }
                         print(f"  [Block #{i}] Anchor {idx+1} distance: {dist_m:.2f}m | Sig: {sig_str}")
@@ -147,18 +162,112 @@ while True:
                 # Trilaterate position using the physical coordinates and captured distances
                 xy = trilaterate(coords, dists)
                 
+                # Calculate metrics for logging
+                residuals = [np.linalg.norm(xy - coords[i]) - dists[i] for i in range(len(coords))]
+                rms_residual = np.sqrt(np.mean(np.array(residuals)**2))
+                
+                block_timestamps = [c["block_timestamp"] for c in sorted_claims]
+                timestamp_spread = max(block_timestamps) - min(block_timestamps)
+                
+                # Zone containment check
+                prover_point = Point(xy[0], xy[1])
+                if not ALLOWED_ZONE.contains(prover_point):
+                    print(f"  [REJECTED] Position ({xy[0]:.3f}, {xy[1]:.3f}) is OUTSIDE the allowed zone")
+                    position_error = None
+                    if GROUND_TRUTH:
+                        position_error = math.sqrt((xy[0] - GROUND_TRUTH[0])**2 + (xy[1] - GROUND_TRUTH[1])**2)
+                    log_trial({
+                        "trial_id": os.urandom(16).hex(),
+                        "test_point_label": TEST_POINT_LABEL,
+                        "ground_truth_x": GROUND_TRUTH[0] if GROUND_TRUTH else "",
+                        "ground_truth_y": GROUND_TRUTH[1] if GROUND_TRUTH else "",
+                        "estimated_x": f"{xy[0]:.4f}",
+                        "estimated_y": f"{xy[1]:.4f}",
+                        "position_error_m": f"{position_error:.4f}" if position_error else "",
+                        "num_witnesses": len(sorted_claims),
+                        "quorum_met": len(sorted_claims) >= REQUIRED_WITNESSES,
+                        "accepted": False,
+                        "rms_residual": f"{rms_residual:.4f}",
+                        "inside_zone": False,
+                        "timestamp_spread_s": f"{timestamp_spread:.2f}",
+                        "proof_latency_s": "",
+                        "rejection_reason": "outside_zone"
+                    })
+                    collected_claims.clear()
+                    continue
+                
+                RMS_THRESHOLD = 0.5  # meters — tune this for your environment
+
+                if rms_residual > RMS_THRESHOLD:
+                    print(f"  [REJECTED] RMS residual {rms_residual:.3f}m exceeds threshold {RMS_THRESHOLD}m")
+                    position_error = None
+                    if GROUND_TRUTH:
+                        position_error = math.sqrt((xy[0] - GROUND_TRUTH[0])**2 + (xy[1] - GROUND_TRUTH[1])**2)
+                    log_trial({
+                        "trial_id": os.urandom(16).hex(),
+                        "test_point_label": TEST_POINT_LABEL,
+                        "ground_truth_x": GROUND_TRUTH[0] if GROUND_TRUTH else "",
+                        "ground_truth_y": GROUND_TRUTH[1] if GROUND_TRUTH else "",
+                        "estimated_x": f"{xy[0]:.4f}",
+                        "estimated_y": f"{xy[1]:.4f}",
+                        "position_error_m": f"{position_error:.4f}" if position_error else "",
+                        "num_witnesses": len(sorted_claims),
+                        "quorum_met": len(sorted_claims) >= REQUIRED_WITNESSES,
+                        "accepted": False,
+                        "rms_residual": f"{rms_residual:.4f}",
+                        "inside_zone": True,
+                        "timestamp_spread_s": "",
+                        "proof_latency_s": "",
+                        "rejection_reason": "rms_exceeded"
+                    })
+                    collected_claims.clear()
+                    continue
+                
+                MAX_TIMESTAMP_SPREAD = 30  # seconds — tune per environment
+
+                if timestamp_spread > MAX_TIMESTAMP_SPREAD:
+                    print(f"  [REJECTED] Witness timestamp spread {timestamp_spread}s exceeds {MAX_TIMESTAMP_SPREAD}s limit")
+                    position_error = None
+                    if GROUND_TRUTH:
+                        position_error = math.sqrt((xy[0] - GROUND_TRUTH[0])**2 + (xy[1] - GROUND_TRUTH[1])**2)
+                    log_trial({
+                        "trial_id": os.urandom(16).hex(),
+                        "test_point_label": TEST_POINT_LABEL,
+                        "ground_truth_x": GROUND_TRUTH[0] if GROUND_TRUTH else "",
+                        "ground_truth_y": GROUND_TRUTH[1] if GROUND_TRUTH else "",
+                        "estimated_x": f"{xy[0]:.4f}",
+                        "estimated_y": f"{xy[1]:.4f}",
+                        "position_error_m": f"{position_error:.4f}" if position_error else "",
+                        "num_witnesses": len(sorted_claims),
+                        "quorum_met": len(sorted_claims) >= REQUIRED_WITNESSES,
+                        "accepted": False,
+                        "rms_residual": f"{rms_residual:.4f}",
+                        "inside_zone": True,
+                        "timestamp_spread_s": f"{timestamp_spread:.2f}",
+                        "proof_latency_s": "",
+                        "rejection_reason": "timestamp_spread"
+                    })
+                    collected_claims.clear()
+                    continue
+                
                 # Build proof output tying together the latest bounding block and signatures
                 sigs = [c["sig"] for c in sorted_claims]
                 latest_block_hash = w3.to_hex(w3.eth.get_block(max_block).hash)
                 
                 pol_payload = {
                     "prover_address": prover_account.address,
+                    "proof_nonce": os.urandom(16).hex(),          # Unique session ID
+                    "claimed_timestamp": time.time(),             # Prover's wall-clock claim
                     "b_i": latest_block_hash,                     # Component 1 of π
                     "signatures": sigs,                           # Component 2 of π  (σ sub-array)
+                    "witness_ids": [c["witness_addr"] for c in sorted_claims],
+                    "witness_timestamps": [c["block_timestamp"] for c in sorted_claims],
                     "distances": [float(d) for d in dists],
                     "coords": [c.tolist() for c in coords],
                     "x": xy[0],                                   # Generated spatial estimation X
-                    "y": xy[1]                                    # Generated spatial estimation Y
+                    "y": xy[1],                                   # Generated spatial estimation Y
+                    "rms_residual": float(rms_residual),
+                    "witness_timestamp_spread_s": float(timestamp_spread)
                 }
                 
                 # Prover independently signs the compiled payload to authenticate they initiated the capture
@@ -185,6 +294,30 @@ while True:
                 print(f"\n   PROVER VERIFIED AT: X={xy[0]*100:.1f}cm | Y={xy[1]*100:.1f}cm")
                 print(f"     ({xy[0]:.3f}m, {xy[1]:.3f}m)")
                 print("=" * 60 + "\n")
+                
+                position_error = None
+                if GROUND_TRUTH:
+                    position_error = math.sqrt((xy[0] - GROUND_TRUTH[0])**2 + (xy[1] - GROUND_TRUTH[1])**2)
+                
+                proof_latency_s = time.time() - min(c["time"] for c in sorted_claims)
+                
+                log_trial({
+                    "trial_id": pol_payload.get("proof_nonce", ""),
+                    "test_point_label": TEST_POINT_LABEL,
+                    "ground_truth_x": GROUND_TRUTH[0] if GROUND_TRUTH else "",
+                    "ground_truth_y": GROUND_TRUTH[1] if GROUND_TRUTH else "",
+                    "estimated_x": f"{xy[0]:.4f}",
+                    "estimated_y": f"{xy[1]:.4f}",
+                    "position_error_m": f"{position_error:.4f}" if position_error else "",
+                    "num_witnesses": len(sorted_claims),
+                    "quorum_met": len(sorted_claims) >= REQUIRED_WITNESSES,
+                    "accepted": True,
+                    "rms_residual": f"{rms_residual:.4f}",
+                    "inside_zone": ALLOWED_ZONE.contains(prover_point),
+                    "timestamp_spread_s": f"{timestamp_spread:.2f}",
+                    "proof_latency_s": f"{proof_latency_s:.3f}",
+                    "rejection_reason": ""
+                })
                 
                 # Clear claims for next proof round to prevent infinite repetitive firing
                 collected_claims.clear()

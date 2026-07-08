@@ -1,6 +1,6 @@
 # Prover Raspberry Pi Utilities
 
-This directory holds the `prover_node.py` script which operates on the prover Raspberry Pi.
+This directory holds the `prover_node.py` script which operates on the prover Raspberry Pi and `experiment_logger.py` that helps with logging the work of the system.
 
 ## Setup & Deployment Guide
 
@@ -9,10 +9,10 @@ This directory holds the `prover_node.py` script which operates on the prover Ra
 2. **Environment:** Ensure Python 3.x is installed.
 
 ### Installation
-Move the `prover_node.py` script to the prover RPi.
+Move the `prover_node.py` and `experiment_logger.py` scripts to the prover RPi.
 Install the required Python dependencies:
 ```bash
-pip3 install numpy scipy web3
+pip3 install numpy scipy web3 shapely
 ```
 
 ### Network Routing

@@ -8,7 +8,7 @@
 #define RST_PIN 27
 #define CHIP_SELECT_PIN 4
 
-#define ANCHOR_ID 1
+#define ANCHOR_ID 2
 #define TAG_ID 10              // The prover to range
 #define RESPONSE_TIMEOUT_MS 200 // Maximum time to wait for a response
 #define RANGING_INTERVAL 600    // ms between ranging cycles (stagger with ANCHOR_ID)
@@ -1906,6 +1906,9 @@ void loop()
       Serial.println("[WARNING] Timeout waiting for Response from Tag");
       if (++retry_count > MAX_RETRIES)
       {
+        Serial.print("{\"event\":\"reset\",\"retries\":");
+        Serial.print(retry_count);
+        Serial.println("}");
         resetRadio();
         retry_count = 0;
       }
@@ -2021,6 +2024,13 @@ void loop()
     Serial.print(t_roundA);
     Serial.print(",\"t_replyA\":");
     Serial.print(t_replyA);
+    Serial.print(",\"local_ts_ms\":");
+    Serial.print(millis());
+    Serial.print(",\"prover_hash\":\"");
+    for(int i=0; i<66; i++) {
+        if(b_hash[i] >= 32 && b_hash[i] <= 126) Serial.print((char)b_hash[i]);
+    }
+    Serial.print("\"");
     Serial.println("}");
     // -----------------------------------------
 

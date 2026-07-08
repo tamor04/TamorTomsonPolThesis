@@ -24,7 +24,7 @@ On each Raspberry Pi, install the requirements for the Python serial bridge:
 ```bash
 sudo apt update
 sudo apt install python3-pip
-pip3 install web3 pyserial
+pip3 install web3 pyserial py-solc-x
 ```
 
 ### Step 4: Infrastructure Initialization
@@ -32,7 +32,7 @@ Deploy the mesh network and systemd auto-start services on each Pi (assigning se
 ```bash
 sudo ./install_autostart.sh 10.0.0.1  # For the first witness
 ```
-*Note: Make sure the ESP32 Witness is plugged into the Pi's USB port (in my case `/dev/ttyACM1` or `/dev/ttyACM2`) so the Docker container can map to the serial interface.*
+*Note: Make sure the ESP32 Witness is plugged into the Pi's USB port (in my case `/dev/ttyACM0` or `/dev/ttyACM1`) so the Docker container can map to the serial interface.*
 
 ### Step 5: Deploy Smart Contract & Run Bridge
 1. Once GoQuorum is running across the mesh, compile and deploy the `ProofOfLocation.sol` contract using `deploy_contract.py`.
