@@ -34,6 +34,12 @@ The workbook and paper use slightly different labels:
 Each interior scenario contains 20 trials at each of four locations. The
 out-of-zone control contains 20 trials, for 340 attempts in total.
 
+The normalized name `stale_replay` preserves the campaign's original label.
+Operationally, these trials injected a ten-block-old reference at one witness
+bridge and measured its rejection before ledger submission; they did not replay
+a captured UWB transcript. The released firmware subsequently completed the
+prover-return binding documented in the repository root.
+
 During Phase 2, the workbook uses `position_error_p2_moved` for trials measured
 relative to the post-move position and the literal marker `MOVING` for transition
 records. The normalized CSV preserves both the original error column and this

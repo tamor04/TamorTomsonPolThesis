@@ -129,20 +129,31 @@ while True:
                         print(f"Claim rejected! Distance {dist_meters:.2f}m exceeds R_max ({R_MAX}m).")
                         continue 
                         
-                    # VERIFY PROVER'S UWB HASH (Replay Attack Prevention)
-                    # The prover must prove it is acting "live" by echoing a very recent cryptographic block hash back over the air.
-                    prover_hash = data.get("prover_hash", "0x00000000")
+                    # Verify the block reference returned through the prover's
+                    # UWB report. Missing, zero, and malformed values fail closed.
+                    prover_hash = data.get("prover_hash")
+                    valid_hash_format = (
+                        isinstance(prover_hash, str)
+                        and len(prover_hash) == 66
+                        and prover_hash.startswith("0x")
+                        and all(c in "0123456789abcdefABCDEF" for c in prover_hash[2:])
+                        and int(prover_hash[2:], 16) != 0
+                    )
+                    if not valid_hash_format:
+                        metrics["replay_rejections"] += 1
+                        print(f"Replay/freshness rejection: missing or malformed returned hash '{prover_hash}'")
+                        continue
+
                     # Fetch both the current and immediately prior block hash, recognizing synchronization delays
                     current_block_hash = w3.to_hex(w3.eth.get_block('latest').hash)
                     prev_block_hash = w3.to_hex(w3.eth.get_block(w3.eth.block_number - 1).hash)
 
-                    if prover_hash != "0x00000000":
-                        # Compare the returned hash with our known recent blocks
-                        if prover_hash != current_block_hash and prover_hash != prev_block_hash:
-                            metrics["replay_rejections"] += 1
-                            print(f"Replay Attack! UWB hash '{prover_hash}' is old/invalid!")
-                            continue
-                        print("Cryptographic Hash Valid: UWB pulse is bound to current blockchain state.")
+                    # Compare the returned hash with our known recent blocks.
+                    if prover_hash.lower() not in (current_block_hash.lower(), prev_block_hash.lower()):
+                        metrics["replay_rejections"] += 1
+                        print(f"Replay/freshness rejection: UWB hash '{prover_hash}' is old or unknown")
+                        continue
+                    print("Returned UWB hash is bound to the current blockchain state.")
                         
                     print(f"--> Pushing UWB distance claim ({dist_meters:.2f}m) to GoQuorum")
                     

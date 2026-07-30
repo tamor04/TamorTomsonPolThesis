@@ -24,6 +24,16 @@ admission. The exported proof also lacks reusable witness signatures and
 transaction-inclusion evidence for ledger-independent verification. These are
 prototype limitations, not evaluated security guarantees.
 
+## Block-reference exchange binding
+
+The released firmware binds the prover commitment to the prover nonce, witness
+challenge, and 66-byte block reference. The prover returns that reference in the
+fourth UWB report frame; the witness verifies it against the value sent in its
+poll, and the bridge rejects missing, zero, malformed, or older-than-previous
+references. This completes the return-path binding after the reported CBI/EDOC
+campaign. The published campaign data demonstrate bridge-side rejection of a
+ten-block-old injected reference and do not record the internal returned frame.
+
 ## Project Structure Overview
 The codebase is split into 5 folders depending on the target role inside the Proof-of-Location ecosystem:
 

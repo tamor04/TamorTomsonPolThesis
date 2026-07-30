@@ -18,3 +18,7 @@ Install the following via the Arduino Library Manager:
 3. Repeat this process for other three witnesses, using their respective numbered `.ino` files.
 
 Once flashed, connect each ESP32 via USB directly to its assigned Raspberry Pi. The RPi will read the UWB timings over Serial.
+
+The witness poll carries a fresh challenge and current block reference. The
+witness accepts the fourth report frame only when the prover returns the same
+reference and opens a commitment bound to the nonce, challenge, and reference.

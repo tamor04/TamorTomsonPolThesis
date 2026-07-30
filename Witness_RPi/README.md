@@ -41,6 +41,10 @@ sudo ./install_autostart.sh 10.0.0.1  # For the first witness
 ```bash
 python3 anchor_blockchain.py
 ```
+The bridge fails closed when the block reference returned through the prover's
+UWB report is missing, zero, malformed, or neither the latest nor immediately
+previous local block hash.
+
 *Note 1: After establishing the BATMAN network, rebooting the RPi's might cause them to go out of sync, in this case their dates have to be synchronized (for example with the* sudo date *command)*
 *Note 2: From my experience, the ESP32s connected to RPi's (for both the witnessand the prover) might need to be restarted couple of times to be able to properly send data to each other. When doing this, the first ESP to be reset should be the one connected to the prover.*
 

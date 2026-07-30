@@ -1415,9 +1415,14 @@ void loop()
 
     case 1: // SEND RESPONSE — Generate commit, send it back to the Witness
     {
-        // Generate prover's random nonce and commitment
+        // Generate the prover nonce and bind the response to this witness
+        // challenge and block reference: SHA256(p_i || w_i || b_hash).
         esp_fill_random(p_i, 32);
-        mbedtls_sha256(p_i, 32, commit, 0);
+        uint8_t commit_input[130];
+        memcpy(commit_input, p_i, 32);
+        memcpy(commit_input + 32, w_i, 32);
+        memcpy(commit_input + 64, b_hash, 66);
+        mbedtls_sha256(commit_input, sizeof(commit_input), commit, 0);
 
         DWM3000.setDestinationID(responding_to_anchor);
         DWM3000.ds_sendFrame(2, commit, 32);  // Send Response (stage 2) with commit
@@ -1470,12 +1475,12 @@ void loop()
         }
         break;
 
-    case 3: // SEND REPORT — Include p_i (decommit) + t_roundB + t_replyB
+    case 3: // SEND REPORT — Include p_i, timing values, and echoed block hash
     {
         rx_tag = DWM3000.readRXTimestamp();       // T6 (Final arrived)
         t_roundB_tag = rx_tag - tx_tag;            // T6 - T3 (Tag round trip for second leg)
 
-        // Build Report frame manually: p_i(32) + t_roundB(4) + t_replyB(4) = 40 bytes
+        // Report payload: p_i(32) + t_roundB(4) + t_replyB(4) + b_hash(66).
         // Write frame header
         DWM3000.setMode(1);
         DWM3000.write(0x14, 0x01, TAG_ID & 0xFF);
@@ -1492,7 +1497,13 @@ void loop()
         DWM3000.write(0x14, 0x24, t_roundB_tag, 4);  // offset 0x04 + 32 = 0x24
         DWM3000.write(0x14, 0x28, t_replyB_tag, 4);  // offset 0x04 + 36 = 0x28
 
-        DWM3000.setFrameLength(44);  // 4 header + 32 p_i + 4 t_roundB + 4 t_replyB
+        // Echo the exact hash received in the witness poll.
+        for (int i = 0; i < 66; i++)
+        {
+            DWM3000.write(0x14, 0x2C + i, b_hash[i]);
+        }
+
+        DWM3000.setFrameLength(110); // 4-byte header + 106-byte payload
         DWM3000.standardTX();        // Send explicitly
 
         // Wait for TX success

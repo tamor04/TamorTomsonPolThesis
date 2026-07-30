@@ -18,3 +18,7 @@ A compatible `DWM3000` library (Ensure SPI and DWM3000 registers match the defin
 4. Click Upload.
 
 Once flashed, connect each ESP32 via USB directly to the Raspberry Pi.
+
+During ranging, the prover commits to its nonce together with the witness
+challenge and block reference. It returns the reference in the fourth report
+frame so the witness can verify that the response belongs to the current poll.

@@ -32,7 +32,8 @@ static long long tx = 0;
 // Cryptographic variables
 uint8_t commit[32];
 uint8_t w_i[32];
-uint8_t b_hash[66] = {0}; // To be populated
+uint8_t b_hash[67] = {0}; // 66-byte 0x-prefixed hash plus terminator
+uint8_t returned_b_hash[67] = {0};
 uint8_t p_i[32];
 
 #define LEN_RX_CAL_CONF 4
@@ -1831,8 +1832,9 @@ void loop()
         const char* hash = doc["hash"];
         if (hash && strlen(hash) > 0)
         {
-          memset(b_hash, 0, 66); 
+          memset(b_hash, 0, sizeof(b_hash));
           strncpy((char*)b_hash, hash, 66);
+          b_hash[66] = '\0';
         }
       }
     }
@@ -1988,10 +1990,28 @@ void loop()
     t_roundB = DWM3000.read(0x12, 0x24);  // bytes 36-39 (offset 0x04 + 32)
     t_replyB = DWM3000.read(0x12, 0x28);  // bytes 40-43 (offset 0x04 + 36)
 
-    // Verify cryptographic commit: SHA256(p_i) must match commit from Response
+    // Read and verify the block hash returned by the prover.
+    for (int i = 0; i < 66; i++)
+    {
+      returned_b_hash[i] = DWM3000.read(0x12, 0x2C + i) & 0xFF;
+    }
+    returned_b_hash[66] = '\0';
+    if (memcmp(returned_b_hash, b_hash, 66) != 0)
+    {
+      Serial.println("[ERROR] Returned block hash does not match witness poll");
+      curr_stage = 0;
+      delay(RANGING_INTERVAL);
+      break;
+    }
+
+    // Verify commit = SHA256(p_i || w_i || returned_b_hash).
     {
       uint8_t verify_commit[32];
-      mbedtls_sha256(p_i, 32, verify_commit, 0);
+      uint8_t commit_input[130];
+      memcpy(commit_input, p_i, 32);
+      memcpy(commit_input + 32, w_i, 32);
+      memcpy(commit_input + 64, returned_b_hash, 66);
+      mbedtls_sha256(commit_input, sizeof(commit_input), verify_commit, 0);
       if (memcmp(commit, verify_commit, 32) != 0)
       {
         Serial.println("[ERROR] Cryptographic verify failed! (Commit mismatch)");
@@ -2027,9 +2047,7 @@ void loop()
     Serial.print(",\"local_ts_ms\":");
     Serial.print(millis());
     Serial.print(",\"prover_hash\":\"");
-    for(int i=0; i<66; i++) {
-        if(b_hash[i] >= 32 && b_hash[i] <= 126) Serial.print((char)b_hash[i]);
-    }
+    Serial.print((char*)returned_b_hash);
     Serial.print("\"");
     Serial.println("}");
     // -----------------------------------------
