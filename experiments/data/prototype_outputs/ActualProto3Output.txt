@@ -1,0 +1,5 @@
+[*] Listening for other witnesses on port 5005...
+[*] Connected to ESP32 on /dev/ttyACM0 at 115200 baud.
+[Witness Discovered] I hear IP: 10.0.0.2 (Anchor Unknown)
+[Witness Discovered] I hear IP: 10.0.0.3 (Anchor Unknown)
+[Witness Discovered] I hear IP: 10.0.0.4 (Anchor Unknown)

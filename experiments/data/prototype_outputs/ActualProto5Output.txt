@@ -1,0 +1,59 @@
+[Prover] Booting Decentralized Verifier...
+Generated new Prover Identity: 0x830bB07c663a426D2a9980C6AAE9cFC056936968
+Connecting to Witness GoQuorum Node at http://tamorRasp4.local:8545
+Verification: 4 unique claims within 20 blocks / 60s window
+Synced. Listening for UWB records from Block #2753...
+
+
+  [Block #2753] Anchor 3 distance: 2.85m | Sig: (v:55, r:0xbd970b..., s:0x28c2eb...)
+  [Block #2753] Anchor 4 distance: 1.28m | Sig: (v:56, r:0x0dc639..., s:0x7e00d1...)
+  [Block #2753] Anchor 2 distance: 4.22m | Sig: (v:55, r:0x7cbdea..., s:0x1731f2...)
+  [Block #2753] Anchor 1 distance: 3.99m | Sig: (v:56, r:0xfe44ce..., s:0x35fd39...)
+
+============================================================
+  [!] 3 UNIQUE WITNESS CLAIMS COLLECTED — EXECUTING PROOF OF LOCATION
+============================================================
+  Anchor 1: 3.99m (Block #2753)
+  Anchor 2: 4.22m (Block #2753)
+  Anchor 3: 2.85m (Block #2753)
+  Anchor 4: 1.28m (Block #2753)
+
+  All claims in same block (#2753)
+
+  PROOF OF LOCATION: π = (b_i, σ_1, σ_2, σ_3, σ_4)
+    b_i (Latest Block Hash): 0xa23b8c65938097dd5e83811d041947343cb8b478e9299e89a70e02832c0e0c99
+    σ_1: (v:56, r:0xfe44ce..., s:0x35fd39...)
+    σ_2: (v:55, r:0x7cbdea..., s:0x1731f2...)
+    σ_3: (v:55, r:0xbd970b..., s:0x28c2eb...)
+    σ_4: (v:56, r:0x0dc639..., s:0x7e00d1...)
+
+    Prover Signature: 8f34729a3037763a2f315eb80702a89c58317a21b29b83589d257ebd12c56ed076c8898dd67766176240496c15eeb30ccb13448625a8463bb082424e640a1c861c
+
+   PROVER VERIFIED AT: X=458.1cm | Y=321.8cm
+     (4.581m, 3.218m)
+============================================================
+
+  [Block #2754] Anchor 4 distance: 1.30m | Sig: (v:56, r:0xb594e1..., s:0x3b61cb...)
+  [Block #2754] Anchor 3 distance: 2.80m | Sig: (v:55, r:0x7adf1d..., s:0x269cb7...)
+  [Block #2754] Anchor 2 distance: 4.12m | Sig: (v:55, r:0xb4f2c1..., s:0x79e025...)
+
+============================================================
+  [!] 3 UNIQUE WITNESS CLAIMS COLLECTED — EXECUTING PROOF OF LOCATION
+============================================================
+  Anchor 2: 4.12m (Block #2754)
+  Anchor 3: 2.80m (Block #2754)
+  Anchor 4: 1.30m (Block #2754)
+
+  All claims in same block (#2754)
+
+  PROOF OF LOCATION: π = (b_i, σ_1, σ_2, σ_3, σ_4)
+    b_i (Latest Block Hash): 0xac653c45aeaed70fdc3d2918a7bc86fc7a7fc5a5cf14ef155e7330222cd6d594
+    σ_1: (v:55, r:0xb4f2c1..., s:0x79e025...)
+    σ_2: (v:55, r:0x7adf1d..., s:0x269cb7...)
+    σ_3: (v:56, r:0xb594e1..., s:0x3b61cb...)
+
+    Prover Signature: bbbf1f481feeab9359c81b2e249e5ae8095c39cc78cc080894ed5641c2fc4bab1b8c1cc72ef6a49e1483e95a0a841d0f04db474ac3eb50530d4302440231be9c1b
+
+   PROVER VERIFIED AT: X=465.0cm | Y=323.8cm
+     (4.650m, 3.238m)
+============================================================

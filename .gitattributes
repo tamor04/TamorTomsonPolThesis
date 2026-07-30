@@ -10,3 +10,5 @@ Witness_RPi/**     text eol=lf
 *.json             text eol=lf
 *.toml             text eol=lf
 *.sol              text eol=lf
+
+experiments/data/prototype_outputs/*.txt binary

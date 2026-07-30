@@ -1,0 +1,9 @@
+[Witness] Connecting to Local GoQuorum node at http://127.0.0.1:8545
+I am Witness: 0x670748FD1EE1b5C2e4852Fa4f78A10F2D619351E
+Listening to Witness ESP32 on /dev/ttyACM1
+--> Injected current hash: 0x2471d90de25db588a70305a88af5caac80da7d5d6fdb9ccbc3c22298a9ea3969
+
+[Raw ESP32 UWB Data] {"anchor_id":3,"dist_cm":212.54,"t_roundB":270370008,"t_replyB":803908088,"t_roundA":803906915,"t_replyA":270368413,"local_ts_ms":190186}
+--> Pushing UWB distance claim (2.13m) to GoQuorum
+--> Signature generated: v=56, r=0xc12b7dc6f8db6b4efaee465017fb0f87afb87b08b28cc97349923ae9ffccb777, s=0x5c606502245af9f0b9051148d0a29c9ffb4e895859bf159a9839d2992358e8db
+Claim secured on Ledger! TX Hash: 0xb8b1b238d5997b09297af5b697ed3ff6708a0d48236e89fa77107cdf02191b04

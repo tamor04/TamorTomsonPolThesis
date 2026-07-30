@@ -19,6 +19,14 @@ The codebase is split into 5 folders depending on the target role inside the Pro
 
 *(See the `README.md` files located in each of these sub-directories for deeper conceptual architecture).*
 
+## Experimental artifact
+
+The trial-level data and standard-library reproduction scripts for the 340-trial
+CBI/EDOC 2026 evaluation are documented in
+[`experiments/README.md`](experiments/README.md). The artifact includes the
+source workbook, a normalized CSV, prototype-output snapshots, descriptive
+statistics, Wilson intervals, and integrity checksums.
+
 ## Quick Start
 
 ### Hardware Requirements

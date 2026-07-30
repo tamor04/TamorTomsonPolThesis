@@ -1,0 +1,22 @@
+Downloaded latest pol_proof.json
+=== START VERIFICATION ===
+[VALID] Prover Signature authenticated for 0x8e8e3d4B40dE5b34eBDe10D1d610D1662275b68f
+Geometric subset estimates (triangles):
+  Triangle 1: X=6.010m, Y=3.144m
+  Triangle 2: X=6.248m, Y=3.202m
+  Triangle 3: X=6.186m, Y=2.740m
+  Triangle 4: X=6.513m, Y=3.111m
+Maximum geometric variation: 0.504m (Threshold: 2.0m)
+[VALID] Geometric Consistency passed.
+
+Final Calculated Position: X=6.245m, Y=3.045m
+
+[VALID] Proof of Location verified successfully.
+==========================
+
+
+
+
+
+=== START VERIFICATION ===
+[REJECTED: Invalid Signature] Recovered 0xF10BCA6134a869eC43CAEb97DF30E8F1C956C5c7, expected 0x830bB07c663a426D2a9980C6AAE9cFC056936968

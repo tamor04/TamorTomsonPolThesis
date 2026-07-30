@@ -1,0 +1,103 @@
+docker logs -f quorum-node
+INFO [04-14|18:52:27.397] Running with private transaction manager disabled - quorum private transactions will not be supported
+INFO [04-14|18:52:27.404] Maximum peer count                       ETH=50 LES=0 total=50
+INFO [04-14|18:52:27.407] Smartcard socket not found, disabling    err="stat /run/pcscd/pcscd.comm: no such file or directory"
+WARN [04-14|18:52:27.409] Found deprecated node list file /data/static-nodes.json, please use the TOML config file instead.
+INFO [04-14|18:52:27.411] Enabling recording of key preimages since archive mode is used
+INFO [04-14|18:52:27.411] Set global gas cap                       cap=25,000,000
+INFO [04-14|18:52:27.412] Allocated cache and file handles         database=/data/geth/chaindata cache=16.00MiB handles=16
+INFO [04-14|18:52:27.441] Writing custom genesis block
+INFO [04-14|18:52:27.444] Persisted trie from memory database      nodes=5 size=815.00B time="268.685µs" gcnodes=0 gcsize=0.00B gctime=0s livenodes=1 livesize=0.00B
+INFO [04-14|18:52:27.445] Successfully wrote genesis state         database=chaindata            hash=1aaf58..17e0fa
+INFO [04-14|18:52:27.446] Allocated cache and file handles         database=/data/geth/lightchaindata cache=16.00MiB handles=16
+INFO [04-14|18:52:27.465] Writing custom genesis block
+INFO [04-14|18:52:27.467] Persisted trie from memory database      nodes=5 size=815.00B time="192.5µs"   gcnodes=0 gcsize=0.00B gctime=0s livenodes=1 livesize=0.00B
+INFO [04-14|18:52:27.467] Successfully wrote genesis state         database=lightchaindata            hash=1aaf58..17e0fa
+Starting GoQuorum IBFT Validator node...
+INFO [04-14|18:52:27.594] Running with private transaction manager disabled - quorum private transactions will not be supported
+INFO [04-14|18:52:27.600] Maximum peer count                       ETH=50 LES=0 total=50
+INFO [04-14|18:52:27.600] Smartcard socket not found, disabling    err="stat /run/pcscd/pcscd.comm: no such file or directory"
+WARN [04-14|18:52:27.601] Found deprecated node list file /data/static-nodes.json, please use the TOML config file instead.
+WARN [04-14|18:52:27.602] WARNING: The flag --istanbul.blockperiod is deprecated and will be removed in the future, please use ibft.blockperiodseconds on genesis file
+INFO [04-14|18:52:27.602] Enabling recording of key preimages since archive mode is used
+INFO [04-14|18:52:27.602] Set global gas cap                       cap=25,000,000
+INFO [04-14|18:52:27.602] Running with private transaction manager disabled - quorum private transactions will not be supported
+INFO [04-14|18:52:27.615] Allocated trie memory caches             clean=154.00MiB dirty=256.00MiB
+INFO [04-14|18:52:27.616] Allocated cache and file handles         database=/data/geth/chaindata cache=768.00MiB handles=262,144
+INFO [04-14|18:52:27.695] Opened ancient database                  database=/data/geth/chaindata/ancient readonly=false
+INFO [04-14|18:52:27.697] Initialised chain configuration          config="{ChainID: 10 Homestead: 0 DAO: <nil> DAOSupport: false EIP150: 0 EIP155: 0 EIP158: 0 Byzantium: 0 IsQuorum: true Constantinople: 0 TransactionSizeLimit: 64 MaxCodeSize: 0 Petersburg: <nil> Istanbul: <nil>, Muir Glacier: <nil>, Berlin: <nil>  Catalyst: <nil> YOLO v3: <nil> PrivacyEnhancements: <nil> PrivacyPrecompile: <nil> EnableGasPriceBlock: <nil> Engine: istanbul}"
+WARN [04-14|18:52:27.699] WARNING: The attribute config.istanbul is deprecated and will be removed in the future, please use config.ibft on genesis file
+INFO [04-14|18:52:27.700] Initialising Ethereum protocol           network=10 dbversion=<nil>
+INFO [04-14|18:52:27.700] Initialising Quorum consensus protocol   name=istanbul versions="[100 99 64]" network=10 dbversion=<nil>
+INFO [04-14|18:52:27.702] Using SegregatedCacheProvider.
+INFO [04-14|18:52:27.704] Loaded most recent local header          number=0 hash=1aaf58..17e0fa td=1 age=59m8s
+INFO [04-14|18:52:27.704] Loaded most recent local full block      number=0 hash=1aaf58..17e0fa td=1 age=59m8s
+INFO [04-14|18:52:27.704] Loaded most recent local fast block      number=0 hash=1aaf58..17e0fa td=1 age=59m8s
+WARN [04-14|18:52:27.708] Failed to load snapshot, regenerating    err="missing or corrupted snapshot"
+INFO [04-14|18:52:27.709] Rebuilding state snapshot
+INFO [04-14|18:52:27.709] Resuming state snapshot generation       root=b400cc..4f7a89 accounts=0 slots=0 storage=0.00B elapsed="761.166µs"
+INFO [04-14|18:52:27.711] Generated state snapshot                 accounts=4 slots=0 storage=236.00B elapsed=2.598ms
+INFO [04-14|18:52:27.714] Regenerated local transaction journal    transactions=0 accounts=0
+INFO [04-14|18:52:27.715] BFT: Initialising snap with extradata    validators="[0x5916867412452050ED9720F874D0242f0C1Fcb2a 0x69A2540F165cdF48e12F8864a8378B98e4f5cF45 0x1A4A3eaf73B08bcbcf5b64241530052F9bfBb90d 0x2097394a74E47E09Fc72e6875e3E2192f2026116]"
+WARN [04-14|18:52:27.725] Error reading unclean shutdown markers   error="leveldb: not found"
+WARN [04-14|18:52:27.725] permission-config.json file is missing. Smart-contract-based permission service will be disabled error="stat /data/permission-config.json: no such file or directory"
+INFO [04-14|18:52:27.725] No plugins to initialise
+INFO [04-14|18:52:27.725] Starting peer-to-peer node               instance=Geth/v1.10.3-stable(quorum-v24.4.1)/linux-arm64/go1.22.4
+INFO [04-14|18:52:27.754] IPC endpoint opened                      url=/data/geth.ipc isMultitenant=false
+INFO [04-14|18:52:27.754] Security Plugin is not enabled
+INFO [04-14|18:52:27.754] Transaction pool price threshold not updated as gasPrice is not enabled
+INFO [04-14|18:52:27.754] Transaction pool price threshold not updated as gasPrice is not enabled
+INFO [04-14|18:52:27.754] start IBFT
+INFO [04-14|18:52:27.755] BFT: activate IBFT
+INFO [04-14|18:52:27.755] Commit new mining work                   number=1 sealhash=42663d..89afe3 uncles=0 txs=0 gas=0 fees=0 elapsed="365.463µs"
+INFO [04-14|18:52:27.755] New local node record                    seq=1 id=f042dfa806ad4d97 ip=127.0.0.1 udp=0 tcp=30303
+INFO [04-14|18:52:27.756] Started P2P networking                   self="enode://4bbaf89c0544d25779ea779e0df82a23fcff99e9284490e07d8857ac1767ae8a894e69c5c3242af1d654178aeb4f9673f6f458419bbba82cdd92059942fae8e1@127.0.0.1:30303?discport=0"
+INFO [04-14|18:52:38.893] Got interrupt, shutting down...
+INFO [04-14|18:52:38.895] IPC endpoint closed                      url=/data/geth.ipc
+INFO [04-14|18:52:38.895] Stopping all plugins                     count=0
+INFO [04-14|18:52:38.895] All plugins stopped                      errors=[]
+INFO [04-14|18:52:38.895] Ethereum protocol stopped
+INFO [04-14|18:52:38.895] Transaction pool stopped
+INFO [04-14|18:52:38.895] BFT: deactivate
+INFO [04-14|18:52:38.896] Writing snapshot state to disk           root=b400cc..4f7a89
+INFO [04-14|18:52:38.896] Persisted trie from memory database      nodes=0 size=0.00B time="9.685µs" gcnodes=0 gcsize=0.00B gctime=0s livenodes=1 livesize=0.00B
+INFO [04-14|18:52:38.896] Writing clean trie cache to disk         path=/data/geth/triecache threads=4
+INFO [04-14|18:52:38.899] Persisted the clean trie cache           path=/data/geth/triecache elapsed=3.060ms
+INFO [04-14|18:52:38.899] Blockchain stopped
+Starting GoQuorum IBFT Validator node...
+INFO [04-14|18:52:50.751] Running with private transaction manager disabled - quorum private transactions will not be supported
+INFO [04-14|18:52:50.757] Maximum peer count                       ETH=50 LES=0 total=50
+INFO [04-14|18:52:50.757] Smartcard socket not found, disabling    err="stat /run/pcscd/pcscd.comm: no such file or directory"
+WARN [04-14|18:52:50.758] Found deprecated node list file /data/static-nodes.json, please use the TOML config file instead.
+WARN [04-14|18:52:50.759] WARNING: The flag --istanbul.blockperiod is deprecated and will be removed in the future, please use ibft.blockperiodseconds on genesis file
+INFO [04-14|18:52:50.759] Enabling recording of key preimages since archive mode is used
+INFO [04-14|18:52:50.759] Set global gas cap                       cap=25,000,000
+INFO [04-14|18:52:50.759] Running with private transaction manager disabled - quorum private transactions will not be supported
+INFO [04-14|18:52:50.759] Allocated trie memory caches             clean=154.00MiB dirty=256.00MiB
+INFO [04-14|18:52:50.759] Allocated cache and file handles         database=/data/geth/chaindata cache=768.00MiB handles=262,144
+INFO [04-14|18:52:50.785] Opened ancient database                  database=/data/geth/chaindata/ancient readonly=false
+INFO [04-14|18:52:50.787] Initialised chain configuration          config="{ChainID: 10 Homestead: 0 DAO: <nil> DAOSupport: false EIP150: 0 EIP155: 0 EIP158: 0 Byzantium: 0 IsQuorum: true Constantinople: 0 TransactionSizeLimit: 64 MaxCodeSize: 0 Petersburg: <nil> Istanbul: <nil>, Muir Glacier: <nil>, Berlin: <nil>  Catalyst: <nil> YOLO v3: <nil> PrivacyEnhancements: <nil> PrivacyPrecompile: <nil> EnableGasPriceBlock: <nil> Engine: istanbul}"
+WARN [04-14|18:52:50.788] WARNING: The attribute config.istanbul is deprecated and will be removed in the future, please use config.ibft on genesis file
+INFO [04-14|18:52:50.789] Initialising Ethereum protocol           network=10 dbversion=8
+INFO [04-14|18:52:50.789] Initialising Quorum consensus protocol   name=istanbul versions="[100 99 64]" network=10 dbversion=8
+INFO [04-14|18:52:50.792] Using SegregatedCacheProvider.
+INFO [04-14|18:52:50.794] Loaded most recent local header          number=0 hash=1aaf58..17e0fa td=1 age=59m31s
+INFO [04-14|18:52:50.794] Loaded most recent local full block      number=0 hash=1aaf58..17e0fa td=1 age=59m31s
+INFO [04-14|18:52:50.794] Loaded most recent local fast block      number=0 hash=1aaf58..17e0fa td=1 age=59m31s
+INFO [04-14|18:52:50.795] Loaded local transaction journal         transactions=0 dropped=0
+INFO [04-14|18:52:50.796] Regenerated local transaction journal    transactions=0 accounts=0
+WARN [04-14|18:52:50.798] permission-config.json file is missing. Smart-contract-based permission service will be disabled error="stat /data/permission-config.json: no such file or directory"
+INFO [04-14|18:52:50.798] No plugins to initialise
+INFO [04-14|18:52:50.798] Starting peer-to-peer node               instance=Geth/v1.10.3-stable(quorum-v24.4.1)/linux-arm64/go1.22.4
+INFO [04-14|18:52:50.832] New local node record                    seq=2 id=f042dfa806ad4d97 ip=127.0.0.1 udp=0 tcp=30303
+INFO [04-14|18:52:50.833] Started P2P networking                   self="enode://4bbaf89c0544d25779ea779e0df82a23fcff99e9284490e07d8857ac1767ae8a894e69c5c3242af1d654178aeb4f9673f6f458419bbba82cdd92059942fae8e1@127.0.0.1:30303?discport=0"
+INFO [04-14|18:52:50.835] IPC endpoint opened                      url=/data/geth.ipc isMultitenant=false
+INFO [04-14|18:52:50.835] Security Plugin is not enabled
+INFO [04-14|18:52:50.835] Transaction pool price threshold not updated as gasPrice is not enabled
+INFO [04-14|18:52:50.835] Transaction pool price threshold not updated as gasPrice is not enabled
+INFO [04-14|18:52:50.836] start IBFT
+INFO [04-14|18:52:50.836] BFT: activate IBFT
+INFO [04-14|18:52:50.837] Commit new mining work                   number=1 sealhash=3991e5..c9d50d uncles=0 txs=0 gas=0 fees=0 elapsed="403.351µs"
+WARN [04-14|18:52:53.916] full p2p peer                            id=1c0040a19fceb5caca893f112097394a74e47e09fc72e6875e3e2192f2026116 ethPeer="Peer 1c0040a19fceb5ca 10.0.0.4:30303"
+WARN [04-14|18:52:53.934] full p2p peer                            id=9dd5287be6a6baa72729e18e69a2540f165cdf48e12f8864a8378b98e4f5cf45 ethPeer="Peer 9dd5287be6a6baa7 10.0.0.2:30303"
+WARN [04-14|18:52:53.938] full p2p peer                            id=e64e41843ecc38f1afa0a8501a4a3eaf73b08bcbcf5b64241530052f9bfbb90d ethPeer="Peer e64e41843ecc38f1 10.0.0.3:30303"

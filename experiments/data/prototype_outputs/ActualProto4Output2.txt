@@ -1,0 +1,84 @@
+[{
+    caps: ["eth/65", "eth/66", "istanbul/64", "istanbul/99", "istanbul/100", "snap/1"],
+    enode: "enode://e805a8a98f31af5a7cd1f0664ca7d27d588956ab9feb0771b7683e844d65c7eed3c4dbeac8794d78a5b2350e4da6baf0c8f06f37a2ee7b7eff1687992892a089@10.0.0.4:30303?discport=0",
+    id: "1c0040a19fceb5caca893f112097394a74e47e09fc72e6875e3e2192f2026116",
+    name: "Geth/v1.10.3-stable(quorum-v24.4.1)/linux-arm64/go1.22.4",
+    network: {
+      inbound: false,
+      localAddress: "10.0.0.1:60836",
+      remoteAddress: "10.0.0.4:30303",
+      static: true,
+      trusted: false
+    },
+    protocols: {
+      eth: {
+        difficulty: 1,
+        head: "0x1aaf5817eefc4e476d962cfe370ccfddc9eedd2923636d6978b2ebd72217e0fa",
+        version: 66
+      },
+      istanbul: {
+        difficulty: 1,
+        head: "0x1aaf5817eefc4e476d962cfe370ccfddc9eedd2923636d6978b2ebd72217e0fa",
+        version: 66
+      },
+      snap: {
+        version: 1
+      }
+    }
+}, {
+    caps: ["eth/65", "eth/66", "istanbul/64", "istanbul/99", "istanbul/100", "snap/1"],
+    enode: "enode://413413c8fd51fb6b75e4bd3d6315818df05c6ee5fc2157031ca0e2536a01faaa3557ae3295e00e426331aa32e3786d0bc6753a7baac273222f43d2ccb6202acf@10.0.0.2:30303?discport=0",
+    id: "9dd5287be6a6baa72729e18e69a2540f165cdf48e12f8864a8378b98e4f5cf45",
+    name: "Geth/v1.10.3-stable(quorum-v24.4.1)/linux-arm64/go1.22.4",
+    network: {
+      inbound: false,
+      localAddress: "10.0.0.1:49538",
+      remoteAddress: "10.0.0.2:30303",
+      static: true,
+      trusted: false
+    },
+    protocols: {
+      eth: {
+        difficulty: 1,
+        head: "0x1aaf5817eefc4e476d962cfe370ccfddc9eedd2923636d6978b2ebd72217e0fa",
+        version: 66
+      },
+      istanbul: {
+        difficulty: 1,
+        head: "0x1aaf5817eefc4e476d962cfe370ccfddc9eedd2923636d6978b2ebd72217e0fa",
+        version: 66
+      },
+      snap: {
+        version: 1
+      }
+    }
+}, {
+    caps: ["eth/65", "eth/66", "istanbul/64", "istanbul/99", "istanbul/100", "snap/1"],
+    enode: "enode://d6d75455e33d21328d53bc252767df35e0874e3ef3e5af33867d766ef4c02ced60f522b8b8d8cb660174f15a1501c1bf941cc37f2ecde7e13f867283222b6fd7@10.0.0.3:30303?discport=0",
+    id: "e64e41843ecc38f1afa0a8501a4a3eaf73b08bcbcf5b64241530052f9bfbb90d",
+    name: "Geth/v1.10.3-stable(quorum-v24.4.1)/linux-arm64/go1.22.4",
+    network: {
+      inbound: false,
+      localAddress: "10.0.0.1:50522",
+      remoteAddress: "10.0.0.3:30303",
+      static: true,
+      trusted: false
+    },
+    protocols: {
+      eth: {
+        difficulty: 1,
+        head: "0x1aaf5817eefc4e476d962cfe370ccfddc9eedd2923636d6978b2ebd72217e0fa",
+        version: 66
+      },
+      istanbul: {
+        difficulty: 1,
+        head: "0x1aaf5817eefc4e476d962cfe370ccfddc9eedd2923636d6978b2ebd72217e0fa",
+        version: 66
+      },
+      snap: {
+        version: 1
+      }
+    }
+}]
+> eth.blockNumber
+0

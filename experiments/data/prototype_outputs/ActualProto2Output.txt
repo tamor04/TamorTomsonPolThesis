@@ -1,0 +1,8 @@
+Apr 13 23:30:52 tamorRasp1 python3[1206]: [Witness Discovered] I hear IP: 10.0.0.2 (Anchor Unknown)
+Apr 13 23:30:53 tamorRasp1 python3[1206]: [Witness Discovered] I hear IP: 10.0.0.3 (Anchor Unknown)
+Apr 13 23:30:54 tamorRasp1 python3[1206]: [Witness Discovered] I hear IP: 10.0.0.2 (Anchor Unknown)
+Apr 13 23:30:55 tamorRasp1 python3[1206]: [Witness Discovered] I hear IP: 10.0.0.3 (Anchor Unknown)
+Apr 13 23:30:56 tamorRasp1 python3[1206]: [Witness Discovered] I hear IP: 10.0.0.2 (Anchor Unknown)
+Apr 13 23:30:57 tamorRasp1 python3[1206]: [Witness Discovered] I hear IP: 10.0.0.3 (Anchor Unknown)
+Apr 13 23:30:58 tamorRasp1 python3[1206]: [Witness Discovered] I hear IP: 10.0.0.2 (Anchor Unknown)
+Apr 13 23:30:59 tamorRasp1 python3[1206]: [Witness Discovered] I hear IP: 10.0.0.3 (Anchor Unknown)

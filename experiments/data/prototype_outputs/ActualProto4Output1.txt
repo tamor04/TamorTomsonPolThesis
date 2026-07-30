@@ -1,0 +1,14 @@
+INFO [05-04|19:46:32.165] BFT: block proposal committed            author=0x868a7935bd7B2872431bBA732D46D9f10b531E70 hash=012903..7ac05b number=622
+INFO [05-04|19:46:32.177] Imported new chain segment               blocks=1   txs=0   mgas=0.000  elapsed=5.803ms     mgasps=0.000   number=622 hash=012903..7ac05b dirty=4.78KiB
+INFO [05-04|19:46:32.181] Commit new mining work                   number=623 sealhash=1b0446..51e404 uncles=0 txs=0   gas=0 fees=0 elapsed=2.838ms
+INFO [05-04|19:46:37.212] BFT: block proposal committed            author=0x868a7935bd7B2872431bBA732D46D9f10b531E70 hash=dedf07..f838bb number=623
+INFO [05-04|19:46:37.227] Imported new chain segment               blocks=1   txs=0   mgas=0.000  elapsed=7.804ms     mgasps=0.000   number=623 hash=dedf07..f838bb dirty=4.78KiB
+INFO [05-04|19:46:37.230] Commit new mining work                   number=624 sealhash=285e43..5408e6 uncles=0 txs=0   gas=0 fees=0 elapsed=2.873ms
+INFO [05-04|19:46:42.185] BFT: block proposal committed            author=0x868a7935bd7B2872431bBA732D46D9f10b531E70 hash=15abfc..f76b13 number=624
+INFO [05-04|19:46:42.205] Imported new chain segment               blocks=1   txs=0   mgas=0.000  elapsed=11.579ms    mgasps=0.000   number=624 hash=15abfc..f76b13 dirty=4.78KiB
+INFO [05-04|19:46:42.209] 🔗 block reached canonical chain          number=617 hash=388220..296c16
+INFO [05-04|19:46:42.209] Commit new mining work                   number=625 sealhash=560c53..33b8fa uncles=0 txs=0   gas=0 fees=0 elapsed=3.099ms
+INFO [05-04|19:46:47.167] BFT: block proposal committed            author=0x868a7935bd7B2872431bBA732D46D9f10b531E70 hash=31a07f..14eead number=625
+INFO [05-04|19:46:47.171] Successfully sealed new block            number=625 sealhash=560c53..33b8fa hash=31a07f..14eead elapsed=4.962s
+INFO [05-04|19:46:47.171] 🔨 mined potential block                  number=625 hash=31a07f..14eead
+INFO [05-04|19:46:47.176] Commit new mining work                   number=626 sealhash=41d890..8e22d0 uncles=0 txs=0   gas=0 fees=0 elapsed=4.413ms
