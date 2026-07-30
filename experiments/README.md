@@ -56,3 +56,7 @@ empirical nearest-rank definition.
 
 The 0.5 m RMS threshold analysis is explicitly post-hoc: the same campaign was
 used to select and evaluate that candidate threshold.
+
+The public offline verifier uses this same 0.5 m candidate for consistency with
+the reported post-hoc analysis. It should be recalibrated and validated on
+held-out benign and adversarial data before deployment.

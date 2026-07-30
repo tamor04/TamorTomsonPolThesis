@@ -129,7 +129,10 @@ def verify_proof(filepath="pol_proof.json"):
     residuals = [np.linalg.norm(np.array([proof["x"], proof["y"]]) - np.array(proof["coords"][i])) - proof["distances"][i]
                  for i in range(len(proof["coords"]))]
     rms_residual = np.sqrt(np.mean(np.array(residuals)**2))
-    RMS_THRESHOLD = 1.5
+    # Post-hoc candidate reported in the CBI/EDOC 2026 evaluation. This value
+    # was selected and evaluated on the same campaign and is not a held-out
+    # deployment threshold.
+    RMS_THRESHOLD = 0.5
     if rms_residual > RMS_THRESHOLD:
         print(f"[REJECTED: RMS Residual {rms_residual:.3f}m exceeds threshold {RMS_THRESHOLD}m]")
         return
