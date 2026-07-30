@@ -1,6 +1,13 @@
 # Proof-of-Location Verifier
 
-This directory contains the Python verification tooling (`verifier_script.py`) completely decoupled from both the GoQuorum consensus network and the decentralized `bat0` infrastructure.
+This directory contains offline Python verification tooling
+(`verifier_script.py`) that checks the prover's assembly signature and supplied
+geometric, residual, timestamp-spread, and minimum-count predicates without a
+live connection to GoQuorum or the `bat0` mesh.
+
+The current proof format does not carry reusable witness signatures or
+transaction-inclusion evidence. The verifier therefore does not authenticate a
+registered witness quorum or independently establish ledger inclusion.
 
 ## Setup & Deployment Guide
 

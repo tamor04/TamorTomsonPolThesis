@@ -1,12 +1,28 @@
 # Decentralized Proof-of-Location (PoL) prototype
 
-A purely decentralized, highly fault-tolerant cryptographic Proof-of-Location tracking system mapping nanosecond-accurate hardware physics natively into a Byzantine Fault-Tolerant (IBFT) blockchain.
+An exploratory physical Proof-of-Location prototype integrating UWB ranging,
+an isolated mesh, multilateration, and a Byzantine-fault-tolerant (IBFT)
+ledger.
 
 Physical Layer: Uses ESP32s paired with Decawave DWM3000 UWB transceivers. 
 
 Network Layer: Constructs an isolated, fully decentralized Layer-2 B.A.T.M.A.N.-adv (`bat0`) Ad-Hoc mesh network acting independently of generic internet structures.
 
-Consensus/Ledger Layer: A 4-Node private Ethereum variant (GoQuorum using Istanbul BFT) actively commits UWB Double-Sided Two-Way Ranging (DS-TWR) intervals into `ProofOfLocation.sol`, providing deterministic timestamps and guaranteeing absolute structural immutability of physical claims.
+Consensus/Ledger Layer: A 4-node private Ethereum variant (GoQuorum using
+Istanbul BFT) commits UWB Double-Sided Two-Way Ranging (DS-TWR) intervals into
+`ProofOfLocation.sol`, providing an ordered and finalized claim log under the
+IBFT assumptions.
+
+## Security scope
+
+The evaluation used four administratively configured physical witnesses and
+known coordinates on an isolated mesh. The current contract records transaction
+senders but does not enforce a persistent allowlist that binds authorized
+witness keys to physical coordinates. The IBFT one-fault guarantee therefore
+applies to validator consensus and finality, not to application-level witness
+admission. The exported proof also lacks reusable witness signatures and
+transaction-inclusion evidence for ledger-independent verification. These are
+prototype limitations, not evaluated security guarantees.
 
 ## Project Structure Overview
 The codebase is split into 5 folders depending on the target role inside the Proof-of-Location ecosystem:
